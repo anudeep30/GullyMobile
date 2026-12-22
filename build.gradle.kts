@@ -7,8 +7,9 @@ version = "1.1.0"
 description = "Gully Mobile: simulated 5G cell network (towers, phones, signal bars) for Paper"
 
 repositories {
-    mavenCentral()
+    // PaperMC's repo first: it hosts paper-api and also mirrors everything it depends on.
     maven("https://repo.papermc.io/repository/maven-public/")
+    mavenCentral()
 }
 
 dependencies {
