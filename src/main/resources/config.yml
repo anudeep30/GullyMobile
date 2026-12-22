@@ -1,0 +1,19 @@
+# Gully Mobile configuration
+
+# Maximum tower range in blocks (same as the Skript "MaxRange" option).
+# Beyond this distance from the nearest usable tower, phones show "No Service".
+max-range: 200
+
+# How close (in blocks) you must stand to a tower for "/gullymobile removetower"
+# (without an ID) to remove it. Looking directly at the tower block also works.
+remove-radius: 5
+
+# /gullymobile import - nothing is ever imported automatically.
+import:
+  # File to read old towers from: the Skript variables file used by service.sk.
+  # Relative paths start at the server folder. Absolute paths also work.
+  source-file: plugins/Skript/variables.csv
+  # If a tower's saved world doesn't exist on this server (e.g. "world_nether" after a
+  # world-folder change), use the loaded world of the same dimension instead.
+  # Set to false to block importing those towers.
+  map-missing-worlds: true

@@ -1,0 +1,16 @@
+# Build output
+build/
+.gradle/
+out/
+
+# Old local build helpers (Gradle is the build now)
+lib/
+
+# IDEs / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local test server
+run/

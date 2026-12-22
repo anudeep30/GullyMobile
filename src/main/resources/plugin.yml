@@ -1,0 +1,10 @@
+name: GullyMobile
+version: '${version}'
+main: com.gully.mobile.GullyMobilePlugin
+api-version: '26.1'
+description: Gully 5G mobile network simulation (towers, phones, signal bars).
+author: anudeep30
+commands:
+  gullymobile:
+    description: Gully Mobile technician command.
+    usage: /gullymobile <admin|addtower|removetower|list|import|spawnplan|clear>
