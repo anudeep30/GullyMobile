@@ -28,7 +28,7 @@ Technicians place cell towers, players carry phones on different plans, and each
 4. Give yourself a phone with `/gullymobile spawnplan global`, look at a block, run `/gullymobile addtower domestic`, and walk around.
 
 > [!NOTE]
-> Moving from the old Skript version (`service.sk`)? Rename it to `-service.sk` so Skript stops loading it. Then use `/gullymobile import` to bring your old towers across. Nothing is imported automatically. Phones handed out by the Skript keep working.
+> Moving from the old Skript version (`service.sk`)? Rename it to `-service.sk` so Skript stops loading it. 
 
 ## Commands
 Everything is under `/gullymobile`. It can be used by **OPs** and by players on the **technician whitelist**.
