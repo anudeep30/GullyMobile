@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.gully.mobile"
-version = "1.1.0"
+version = "1.2.0"
 description = "Gully Mobile: simulated 5G cell network (towers, phones, signal bars) for Paper"
 
 repositories {

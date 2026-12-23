@@ -2,7 +2,7 @@ name: GullyMobile
 version: '${version}'
 main: com.gully.mobile.GullyMobilePlugin
 api-version: '26.1'
-description: Gully 5G mobile network simulation (towers, phones, signal bars).
+description: Gully Mobile network simulation (towers, phones, signal bars).
 author: anudeep30
 commands:
   gullymobile:

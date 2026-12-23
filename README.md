@@ -28,10 +28,14 @@ Technicians place cell towers, players carry phones on different plans, and each
 4. Give yourself a phone with `/gullymobile spawnplan global`, look at a block, run `/gullymobile addtower domestic`, and walk around.
 
 > [!NOTE]
-> Moving from the old Skript version (`service.sk`)? Rename it to `-service.sk` so Skript stops loading it. 
+> Moving from the old Skript version (`service.sk`)? Rename it to `-service.sk` so Skript stops loading it. Then use `/gullymobile import` to bring your old towers across. Nothing is imported automatically. Phones handed out by the Skript keep working.
 
 ## Commands
-Everything is under `/gullymobile`. It can be used by **OPs** and by players on the **technician whitelist**.
+Everything is under `/gullymobile`.
+
+**Everyone** can use `/gullymobile list [domestic|wilds|nether]` to see every tower's type, world, X/Y/Z and their distance to it. Regular players see a plain list with nothing to click.
+
+Every other command is for **OPs** and players on the **technician whitelist**.
 
 | Command | What it does |
 |---|---|
@@ -39,10 +43,10 @@ Everything is under `/gullymobile`. It can be used by **OPs** and by players on 
 | `addtower <domestic\|wilds\|nether>` | Register the block you're looking at as a tower |
 | `removetower` | Remove the tower you're looking at, or else the nearest one within `remove-radius` |
 | `removetower <id>` | Remove a tower by its ID (works from anywhere, including the console) |
-| `list [type]` | All towers with ID, type, world, X/Y/Z and your distance. Click a line to fill in its remove command |
+| `list [type]` | For technicians the list also shows each tower's ID, and clicking a line fills in its remove command |
 | `import ...` | Import towers from the old Skript file (see below) |
 | `spawnplan <basic\|pro\|global> [qty]` | Give yourself phones |
-| `clear` | Delete **all** towers |
+| `clear` then `clear confirm` | Delete **all** towers. `clear` only warns and shows how many towers there are. You then have 30 seconds to type `clear confirm` |
 
 ### Importing towers from the Skript version
 1. `/gullymobile import` lists every tower in the old Skript file with a checkbox.
@@ -63,10 +67,12 @@ If any item in a direct import isn't recognised, the whole command is cancelled.
 - Bars = `round((1 − distance / max-range) × 5)`, using the nearest tower your plan can use.
   - Basic uses domestic towers. Pro adds wilds. Global adds nether.
 - Past `max-range` you get **No Service**.
+- Bar colours (all plans): **red** at 1 bar, **orange** at 2 bars, **green** at 3 or more.
+- The action bar shows the carrier name **Gully Mobile**, then the bars and the network label.
 - Network label:
   - Basic shows **LTE** below 2 bars and **5G** otherwise.
   - Pro and Global show **5G+** at 4–5 bars and **5G** otherwise.
-- When the signal would drop to 0 bars, 1 bar **blinks** in the action bar until you're out of range.
+- When the signal would drop to 0 bars, 1 red bar **blinks** in the action bar until you're out of range.
 - Phones carry a hidden tag, so renaming a normal compass "Gully Mobile" in an anvil does nothing.
   - Renaming a real phone keeps it working, as long as the name still contains "Gully Mobile".
   - The plan can't be changed by renaming.

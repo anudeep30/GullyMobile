@@ -52,17 +52,19 @@ public final class SignalEngine {
 
     public SignalEngine(double maxRange) {
         this.maxRange = maxRange;
-        noService = new State("&7Signal: &c&l░░░░░ &8(No Service)", "&bGully 5G &8| &cNo Service", null);
+        noService = new State("&7Signal: &c&l░░░░░ &8(No Service)", "&bGully Mobile &8| &cNo Service", null);
         for (int premium = 0; premium < 2; premium++) {
             for (int raw = 0; raw <= 5; raw++) {
                 boolean lastBar = raw == 0;
                 int bars = lastBar ? 1 : raw;
-                String v = "&a█".repeat(bars) + "&7░".repeat(5 - bars);
+                // weak signal colours (all plans): 1 bar red, 2 bars orange, 3+ green
+                String barColor = bars == 1 ? "&c" : bars == 2 ? "&6" : "&a";
+                String v = barColor + "█".repeat(bars) + (bars < 5 ? "&7" + "░".repeat(5 - bars) : "");
                 String tech = premium == 1
                         ? (bars >= 4 ? "&b5G+" : "&b5G")
                         : (bars < 2 ? "&eLTE" : "&b5G");
-                String bar = "&bGully 5G &f" + v + " " + tech;
-                String off = lastBar ? "&bGully 5G &f" + "&7░".repeat(5) + " " + tech : null;
+                String bar = "&bGully Mobile &f" + v + " " + tech;
+                String off = lastBar ? "&bGully Mobile &f&7" + "░".repeat(5) + " " + tech : null;
                 states[premium][raw] = new State("&7Signal: " + v + " &f" + tech, bar, off);
             }
         }

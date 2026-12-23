@@ -9,8 +9,8 @@ import org.bukkit.command.CommandSender;
 /** Small helpers for '&' colour-coded text (same codes the Skript used). */
 final class Text {
 
-    static final String OK = "&bɢᴜʟʟʏ 5ɢ ";
-    static final String ERR = "&cɢᴜʟʟʏ 5ɢ ";
+    static final String OK = "&bɢᴜʟʟʏ ᴍᴏʙɪʟᴇ ";
+    static final String ERR = "&cɢᴜʟʟʏ ᴍᴏʙɪʟᴇ ";
 
     private static final LegacyComponentSerializer AMP = LegacyComponentSerializer.legacyAmpersand();
     private static final LegacyComponentSerializer SECTION = LegacyComponentSerializer.legacySection();

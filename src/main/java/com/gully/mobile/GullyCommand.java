@@ -16,6 +16,7 @@ import org.bukkit.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -36,29 +37,67 @@ public final class GullyCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        Player player = sender instanceof Player p ? p : null;
+        String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
 
-        // Technician whitelist or OP (console always allowed)
-        if (player != null && !plugin.isAdmin(player.getUniqueId()) && !player.isOp()) {
-            Text.send(sender, Text.ERR + "Error: Access Denied. Technician credentials required.");
+        // Regular players (not OP, not a technician) may only view the tower list.
+        if (!isTechnician(sender)) {
+            switch (sub) {
+                case "list" -> list(sender, args, false);
+                case "" -> {
+                    Text.send(sender, "&b--- &lGully Mobile &r&b---");
+                    Text.send(sender, "&f/gullymobile list [domestic|wilds|nether] &7- towers, coordinates and distance");
+                }
+                default -> Text.send(sender, Text.ERR + "Error: Access Denied. Technician credentials required.");
+            }
             return true;
         }
 
-        String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
         switch (sub) {
             case "admin" -> admin(sender, args);
             case "addtower" -> addTower(sender, args);
             case "removetower" -> removeTower(sender, args);
-            case "list" -> list(sender, args);
+            case "list" -> list(sender, args, true);
             case "import" -> importFlow.handle(sender, args);
             case "spawnplan" -> spawnPlan(sender, args);
-            case "clear" -> {
-                plugin.clearTowers();
-                Text.send(sender, Text.OK + "&cAll network hardware decommissioned.");
-            }
+            case "clear" -> clear(sender, args);
             default -> help(sender);
         }
         return true;
+    }
+
+    /** OPs, whitelisted technicians and the console. */
+    private boolean isTechnician(CommandSender sender) {
+        return !(sender instanceof Player p) || p.isOp() || plugin.isAdmin(p.getUniqueId());
+    }
+
+    // --- CLEAR ALL (two-step) ---
+    private static final long CLEAR_CONFIRM_MS = 30_000;
+    private final Map<String, Long> pendingClear = new HashMap<>();
+
+    private void clear(CommandSender sender, String[] args) {
+        String key = sender instanceof Player p ? p.getUniqueId().toString() : "#console";
+        long now = System.currentTimeMillis();
+        boolean confirm = args.length > 1 && args[1].equalsIgnoreCase("confirm");
+        if (!confirm) {
+            int n = plugin.towers().size();
+            if (n == 0) {
+                pendingClear.remove(key);
+                Text.send(sender, Text.ERR + "There are no towers to clear.");
+                return;
+            }
+            pendingClear.put(key, now);
+            Text.send(sender, Text.ERR + "This will permanently delete all &f" + n + "&c tower(s).");
+            sender.sendMessage(Text.of("&7Type &c/gullymobile clear confirm &7within 30 seconds to confirm.")
+                    .clickEvent(ClickEvent.suggestCommand("/gullymobile clear confirm")));
+            return;
+        }
+        Long requested = pendingClear.remove(key);
+        if (requested == null || now - requested > CLEAR_CONFIRM_MS) {
+            Text.send(sender, Text.ERR + "Nothing to confirm. Type &f/gullymobile clear &cfirst.");
+            return;
+        }
+        int n = plugin.clearTowers();
+        Text.send(sender, Text.OK + "&cAll network hardware decommissioned. &7(" + n + " tower(s) removed)");
     }
 
     // --- ADMIN WHITELIST ---
@@ -184,8 +223,8 @@ public final class GullyCommand implements CommandExecutor, TabCompleter {
         Text.send(sender, Text.OK + "&cRemoved nearest " + found.type() + " tower. &7(#" + found.id() + ")");
     }
 
-    // --- NEW: TOWER LIST ---
-    private void list(CommandSender sender, String[] args) {
+    // --- TOWER LIST (everyone; remove shortcut only for technicians) ---
+    private void list(CommandSender sender, String[] args, boolean technician) {
         String filter = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : null;
         if (filter != null && !GullyMobilePlugin.TOWER_TYPES.contains(filter)) {
             Text.send(sender, "&cUsage: /gullymobile list [domestic|wilds|nether]");
@@ -205,11 +244,15 @@ public final class GullyCommand implements CommandExecutor, TabCompleter {
         Location here = sender instanceof Player p ? p.getLocation() : null;
         Map<String, String> colors = Map.of("domestic", "&a", "wilds", "&6", "nether", "&d");
         for (Tower t : shown) {
-            String line = "&7#" + t.id() + " " + colors.getOrDefault(t.type(), "&f") + t.type()
+            String line = (technician ? "&7#" + t.id() + " " : "&7- ") + colors.getOrDefault(t.type(), "&f") + t.type()
                     + " &8| &f" + t.world() + " &8| &fX: " + t.x() + " Y: " + t.y() + " Z: " + t.z();
             if (here != null) {
                 double d = t.distanceTo(here);
                 if (Double.isFinite(d)) line += " &8(" + Math.round(d) + "m)";
+            }
+            if (!technician) {                    // plain text: nothing to click
+                Text.send(sender, line);
+                continue;
             }
             sender.sendMessage(Text.of(line)
                     .hoverEvent(HoverEvent.showText(Text.of("&7Click to &cremove &7tower")))
@@ -260,7 +303,7 @@ public final class GullyCommand implements CommandExecutor, TabCompleter {
         Text.send(sender, "&f/gullymobile import &7(pick old towers to bring in)");
         Text.send(sender, "&f/gullymobile import <domestic|wilds|nether> [world] <x> <y> <z>");
         Text.send(sender, "&f/gullymobile spawnplan <basic|pro|global> [quantity]");
-        Text.send(sender, "&f/gullymobile clear");
+        Text.send(sender, "&f/gullymobile clear &7(asks you to confirm)");
     }
 
     private static String fmt(double d) {
@@ -272,6 +315,11 @@ public final class GullyCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options = new ArrayList<>();
         String a1 = args.length > 1 ? args[0].toLowerCase(Locale.ROOT) : "";
+        if (!isTechnician(sender)) {                 // regular players only see "list"
+            if (args.length == 1) options.add("list");
+            else if (args.length == 2 && a1.equals("list")) options.addAll(GullyMobilePlugin.TOWER_TYPES);
+            return StringUtil.copyPartialMatches(args[args.length - 1], options, new ArrayList<>());
+        }
         if (a1.equals("import")) {
             return StringUtil.copyPartialMatches(args[args.length - 1], importFlow.complete(sender, args), new ArrayList<>());
         }
@@ -283,6 +331,7 @@ public final class GullyCommand implements CommandExecutor, TabCompleter {
                     case "addtower", "list" -> options.addAll(GullyMobilePlugin.TOWER_TYPES);
                     case "spawnplan" -> options.addAll(GullyMobilePlugin.PLANS);
                     case "removetower" -> plugin.towers().forEach(t -> options.add(String.valueOf(t.id())));
+                    case "clear" -> options.add("confirm");
                     default -> {
                     }
                 }

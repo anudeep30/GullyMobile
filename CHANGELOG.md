@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+- **Safety:** `/gullymobile clear` now only warns you and shows how many towers would be deleted. You then have 30 seconds to type `/gullymobile clear confirm`. A confirmation only works for the person who typed `clear`, and only once.
+- **New:** regular players (not OP or technician) can use `/gullymobile list` to see every tower's type, world, X/Y/Z and their distance. They get a plain list with no IDs and nothing to click. All other commands, and their tab completion, are still technician-only.
+- **Look:** the action bar now shows the carrier name **Gully Mobile** instead of "Gully 5G", and chat messages start with "ɢᴜʟʟʏ ᴍᴏʙɪʟᴇ" instead of "ɢᴜʟʟʏ 5ɢ".
+- **Look:** weak signal is coloured on all plans: 1 bar (including the blinking last bar) is red, 2 bars are orange, 3 or more are green.
+
 ## 1.1.0
 - Rewritten from the `service.sk` Skript as a standalone Paper plugin (no Skript needed). Everything the Skript did still works.
 - **Fixed:** removing a tower never worked. `removetower` now works by looking at the tower, by standing within `remove-radius` of it, or by ID.
